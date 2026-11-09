@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Eden.Modding.Tools.Core/Eden.Modding.Tools.Core.csproj" />
+    <Project Path="src/Eden.Modding.Tools.Cli/Eden.Modding.Tools.Cli.csproj" />
+    <Project Path="src/Eden.Modding.Tools/Eden.Modding.Tools.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Eden.Modding.Tools.Tests/Eden.Modding.Tools.Tests.csproj" />
+  </Folder>
+</Solution>

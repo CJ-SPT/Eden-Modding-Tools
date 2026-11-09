@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>eden-modding</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Eden.Modding.Tools.Core/Eden.Modding.Tools.Core.csproj" />
+  </ItemGroup>
+</Project>

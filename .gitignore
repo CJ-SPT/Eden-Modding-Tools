@@ -1,0 +1,23 @@
+**/bin/
+**/obj/
+**/TestResults/
+.idea/
+.vs/
+artifacts/
+*.user
+
+# Local EVE catalog, save, and Python importer cache
+*.sqlite
+*.sqlite-*
+*.sqlite.owner
+*.sqlite.previous
+*.sqlite.save-*
+*.skills-active*
+*.skill-packages/
+chat-tls.pfx
+*.administrators.json
+*.admin-keys/
+eve-online-static-data-*-jsonl.zip
+__pycache__/
+*.sqlite.cache/
+*.import.owner

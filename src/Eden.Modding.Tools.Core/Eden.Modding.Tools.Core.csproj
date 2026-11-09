@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Eden.Modding" Version="1.0.0-preview.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../packages/*.nupkg" Link="sdk-packages/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
