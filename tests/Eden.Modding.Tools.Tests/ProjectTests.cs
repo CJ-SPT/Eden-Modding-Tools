@@ -88,6 +88,17 @@ public sealed class ProjectTests : IDisposable
     }
 
     [Fact]
+    public async Task ClientOnlyTemplateBuildsWithoutRequiringAnAbsentServerCommand()
+    {
+        var project = Create(ProjectTemplate.Client);
+        var package = ModPackages.Read((await ProjectBuilder.Build(project, cancellation: TestContext.Current.CancellationToken)).Archive);
+        Assert.Null(package.Manifest.Server);
+        string source = System.Text.Encoding.UTF8.GetString(package.Contents["client/main.py"]);
+        Assert.Contains("api.window", source);
+        Assert.DoesNotContain("api.command", source);
+    }
+
+    [Fact]
     public void DraftsReopenPreserveHistoryRejectStaleSavesAndRetainLogicalPrerequisites()
     {
         var project = Create();

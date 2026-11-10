@@ -34,7 +34,11 @@
               Click="ChooseProjectFolder"
               HorizontalAlignment="Left"
             />
-            <TextBlock Text="Catalog reference bundle exported by Eden" />
+            <TextBlock Text="Eden skill catalog" />
+            <TextBlock
+              Text="Choose Eden's exported catalog file. It supplies original skill names and supported bonus rules for offline editing."
+              TextWrapping="Wrap"
+            />
             <TextBox Text="{Binding ReferencePath}" />
             <Button
               Content="Choose reference…"

@@ -65,7 +65,7 @@ public static class ProjectGenerator
                     <Deterministic>true</Deterministic>
                   </PropertyGroup>
                   <ItemGroup>
-                    <PackageReference Include="Eden.Modding" Version="1.0.0-preview.2" />
+                    <PackageReference Include="Eden.Modding" Version="1.0.0-preview.3" />
                   </ItemGroup>
                 </Project>
                 """ + "\n"
@@ -101,11 +101,15 @@ public static class ProjectGenerator
                 # Python 2.7, client build 3662168. Game UI work runs through the supported Eden adapter.
                 def register(api):
                     def show():
-                        reply = api.command('hello', '')
+                        reply = EDEN_SAMPLE_REPLY
                         api.window('Example mod', reply)
                     api.menu('Example mod', show)
                     api.on_session_changed(lambda change: api.log('Session changed'))
-                """ + "\n"
+                """.Replace(
+                    "EDEN_SAMPLE_REPLY",
+                    server ? "api.command('hello', '')" : "{'message': 'Hello from your client mod'}",
+                    StringComparison.Ordinal
+                ) + "\n"
             );
         }
         File.WriteAllText(

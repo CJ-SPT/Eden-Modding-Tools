@@ -19,7 +19,7 @@ dotnet run --project src/Eden.Modding.Tools
 The bundled `packages` feed contains the versioned Eden API and shared Gameplay rules. Builds do not reference
 a sibling Eden checkout. Framework package sources are Eden's matching source revision; these preview packages
 are distributed with the SDK rather than published to a public NuGet feed. The initial package source is
-[Eden 3e30ecf0](https://github.com/CJ-SPT/Eden/commit/3e30ecf0f294f00671f14749b6794f61a242f0bd).
+[Eden 81262480](https://github.com/CJ-SPT/Eden/commit/8126248076f0bd13847fb14fab4b39e40eab1d75).
 
 ## Create a mod
 
@@ -87,3 +87,21 @@ mode explanations. The final focused run took four seconds; the preceding build 
 Live acceptance: Not performed; agent client testing is disabled. Desktop and native-client rendering are unverified.
 
 Optional maintainer checks: inspect the desktop forms at your preferred scaling and confirm the two bonus modes read clearly.
+
+## Final SDK cutover
+
+The bundled feed now uses Eden.Modding `1.0.0-preview.3` and Eden.Gameplay `1.0.0-preview.2`. Generated projects
+reference that supported API without sibling checkouts. Client-only examples open a local mod window; Combined
+examples additionally call their generated C# server command.
+
+Automated validation: five focused project/headless tests passed without skips in three seconds; zero-warning
+builds, formatting verification and Windows desktop/CLI publication passed. The generated-project tests compile
+and load the actual C# output, verify deterministic packages and optional symbols, and cover offline history,
+stale saves, prerequisites, client-only templates, retained drafts and explicit fixed/per-level bonus previews.
+The complete cross-repository cutover passed 122 affected Eden tests and 62 affected Launcher tests as documented
+in their repositories. The full Eden .NET suite was not requested or run.
+
+Live acceptance: Not performed; agent client testing is disabled. Desktop and native-client rendering remain unverified.
+
+Optional maintainer checks: inspect the SDK at preferred display scaling, then inspect the example's native menu/window
+and hello command after host activation.
