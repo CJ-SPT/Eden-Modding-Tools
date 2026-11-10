@@ -5,6 +5,7 @@
   x:Class="Eden.Modding.Tools.MainWindow"
   x:DataType="local:MainViewModel"
   Title="Eden Modding SDK"
+  Icon="/Assets/eden-sdk.ico"
   Width="1280"
   Height="900"
   MinWidth="850"
@@ -12,7 +13,15 @@
 >
   <DockPanel Margin="22">
     <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="0,0,0,18">
-      <TextBlock Text="Eden Modding SDK" FontSize="28" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Image Source="/Assets/eden-sdk.png" Width="42" Height="42" />
+        <TextBlock
+          Text="Eden Modding SDK"
+          FontSize="28"
+          FontWeight="SemiBold"
+          VerticalAlignment="Center"
+        />
+      </StackPanel>
       <TextBlock Text="Build skills, server plugins and client extensions in one offline project." />
       <WrapPanel Orientation="Horizontal">
         <Button Content="Open project…" Click="OpenProject" Margin="0,0,8,0" />

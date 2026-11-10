@@ -3,6 +3,22 @@
 Offline Avalonia authoring tools for Eden skills, C# server plugins and Python client extensions.
 The solution is at the repository root: **Eden.Modding.Tools.slnx**.
 
+The desktop app uses the violet code-bracket icon from the coordinated Eden application family in its
+executable, window and header. Editable SVG, 1024-pixel PNG and multi-size ICO assets are included in
+`src/Eden.Modding.Tools/Assets/eden-sdk.*`. Original vector artwork is covered by the repository's MIT license;
+canonical sources and export instructions are in
+[Eden application icons](https://github.com/CJ-SPT/Eden/tree/main/assets/icons).
+
+Icon automated validation (November 9, 2026): SVG/PNG/ICO exports, transparency, all nine ICO sizes and
+copy equality passed; Windows extracted the embedded executable icon. Tool/solution restore, zero-warning
+solution build (2.49 seconds) and formatting passed. The exact filter
+`FullyQualifiedName=Eden.Modding.Tools.Tests.DesktopTests.MainWindowAndSkillEditorKeepDraftsAndExplainBonusModes`
+passed (one case, 656-millisecond runner duration). The full suite was not run.
+
+Icon live acceptance: Not performed; agent client testing is disabled.
+
+Icon optional maintainer checks: inspect the rebuilt executable, taskbar and SDK header at your display scaling.
+
 ## Build and run
 
 Install the pinned .NET SDK from `global.json` and Python 3 for the formatting width check.
