@@ -73,7 +73,12 @@ public static class SkillEditorPanel
             )
         );
         identity.Children.Add(
-            new TextBlock { Text = "Rank changes SP required; bonus mode controls bonus strength.", TextWrapping = TextWrapping.Wrap }
+            new TextBlock
+            {
+                Classes = { "muted" },
+                Text = "Rank changes SP required; bonus mode controls bonus strength.",
+                TextWrapping = TextWrapping.Wrap,
+            }
         );
         SkillEditorOption[] learning =
         [
@@ -252,7 +257,14 @@ public static class SkillEditorPanel
                 )
             );
         }
-        requirements.Children.Add(new TextBlock { Text = "An Alpha limit of zero requires Omega.", TextWrapping = TextWrapping.Wrap });
+        requirements.Children.Add(
+            new TextBlock
+            {
+                Classes = { "muted" },
+                Text = "An Alpha limit of zero requires Omega.",
+                TextWrapping = TextWrapping.Wrap,
+            }
+        );
         root.Children.Add(
             new Expander
             {
@@ -267,10 +279,11 @@ public static class SkillEditorPanel
     private static Control Bonuses(SkillForm form, SkillEditorChoices options, bool editable, Action changed)
     {
         StackPanel container = new() { Spacing = 12 };
-        container.Children.Add(new TextBlock { Text = "Bonuses", FontSize = 21 });
+        container.Children.Add(new TextBlock { Text = "Bonuses", Classes = { "heading" } });
         container.Children.Add(
             new TextBlock
             {
+                Classes = { "muted" },
                 Text =
                     "Fixed bonus once learned: the same strength at every trained level. "
                     + "Bonus per skill level: strength increases with level.",
@@ -282,6 +295,7 @@ public static class SkillEditorPanel
             container.Children.Add(
                 new TextBlock
                 {
+                    Classes = { "muted" },
                     Text = "This original skill has a dedicated gameplay calculation. Its bonus rules are read-only.",
                     TextWrapping = TextWrapping.Wrap,
                 }
@@ -303,7 +317,12 @@ public static class SkillEditorPanel
                         TextWrapping = TextWrapping.Wrap,
                     }
                 );
-                TextBlock preview = new() { Text = Preview(bonus), TextWrapping = TextWrapping.Wrap };
+                TextBlock preview = new()
+                {
+                    Classes = { "muted" },
+                    Text = Preview(bonus),
+                    TextWrapping = TextWrapping.Wrap,
+                };
                 card.Children.Add(
                     Check(
                         "Decrease instead of increase",
@@ -356,10 +375,9 @@ public static class SkillEditorPanel
                 bonuses.Children.Add(
                     new Border
                     {
+                        Classes = { "panel" },
                         Child = card,
-                        BorderBrush = Brushes.Gray,
-                        BorderThickness = new Thickness(1),
-                        Padding = new Thickness(12),
+                        Padding = new Thickness(14),
                     }
                 );
             }
@@ -468,7 +486,7 @@ public static class SkillEditorPanel
                 }
             )
         );
-        container.Children.Add(builder);
+        container.Children.Add(new Border { Classes = { "panel" }, Child = builder });
         container.Children.Add(Technical(form, options, editable, changed));
         return container;
     }
@@ -563,6 +581,7 @@ public static class SkillEditorPanel
         panel.Children.Add(
             new TextBlock
             {
+                Classes = { "muted" },
                 Text = "Unrecognized and combined rules remain here. Stored values alone do not create bonuses.",
                 TextWrapping = TextWrapping.Wrap,
             }
@@ -610,7 +629,14 @@ public static class SkillEditorPanel
     private static Control Pick(string label, IReadOnlyList<SkillEditorOption> options, int selected, Action<int> change)
     {
         StackPanel panel = new() { Spacing = 4 };
-        panel.Children.Add(new TextBlock { Text = label });
+        panel.Children.Add(
+            new TextBlock
+            {
+                Text = label,
+                Classes = { "label" },
+                TextWrapping = TextWrapping.Wrap,
+            }
+        );
         TextBox search = new() { PlaceholderText = "Search " + label.ToLowerInvariant() };
         ComboBox picker = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
         void Filter()
@@ -640,7 +666,14 @@ public static class SkillEditorPanel
     private static Control Text(string label, string value, Action<string> change, bool multiline = false)
     {
         StackPanel panel = new() { Spacing = 4 };
-        panel.Children.Add(new TextBlock { Text = label });
+        panel.Children.Add(
+            new TextBlock
+            {
+                Text = label,
+                Classes = { "label" },
+                TextWrapping = TextWrapping.Wrap,
+            }
+        );
         TextBox input = new()
         {
             Text = value,

@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Eden.Modding.Tools.Core;
 
 [assembly: AvaloniaTestApplication(typeof(Eden.Modding.Tools.Tests.TestAppBuilder))]
@@ -16,6 +18,58 @@ public static class TestAppBuilder
 
 public sealed class DesktopTests
 {
+    [AvaloniaFact]
+    public void WorkspaceRailOpensEveryPageAtMinimumWindowSize()
+    {
+        MainWindow window = new();
+        window.Width = window.MinWidth;
+        window.Height = window.MinHeight;
+        window.Show();
+        try
+        {
+            var workspace = window.FindControl<TabControl>("Workspace")!;
+            Assert.Equal(0, workspace.SelectedIndex);
+            string[] headings =
+            [
+                "New project",
+                "SKILL CATALOG",
+                "C# server mod",
+                "Python client extension",
+                "Exact dependencies",
+                "Validation & build",
+            ];
+            for (int index = 0; index < headings.Length; index++)
+            {
+                var page = Assert.IsType<TabItem>(workspace.Items[index]);
+                var center = new Point(page.Bounds.Width / 2, page.Bounds.Height / 2);
+                var position = page.TranslatePoint(center, window);
+                Assert.NotNull(position);
+                window.MouseDown(position.Value, MouseButton.Left);
+                window.MouseUp(position.Value, MouseButton.Left);
+
+                Assert.Equal(index, workspace.SelectedIndex);
+                Assert.Contains(
+                    window.GetVisualDescendants().OfType<TextBlock>(),
+                    text => text.IsEffectivelyVisible && text.Text == headings[index]
+                );
+            }
+
+            window.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.ArrowUp, RawInputModifiers.None);
+            Assert.Equal(headings.Length - 2, workspace.SelectedIndex);
+
+            window.Model.Busy = true;
+            Assert.False(workspace.IsEnabled);
+            window.Model.Busy = false;
+            Assert.True(workspace.IsEnabled);
+        }
+        finally
+        {
+            window.Model.Busy = false;
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void MainWindowAndSkillEditorKeepDraftsAndExplainBonusModes()
     {

@@ -10,172 +10,444 @@
   Height="900"
   MinWidth="850"
   MinHeight="650"
+  WindowDecorations="BorderOnly"
+  WindowStartupLocation="CenterScreen"
 >
-  <DockPanel Margin="22">
-    <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="0,0,0,18">
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <Image Source="/Assets/eden-sdk.png" Width="42" Height="42" />
-        <TextBlock
-          Text="Eden Modding SDK"
-          FontSize="28"
-          FontWeight="SemiBold"
-          VerticalAlignment="Center"
-        />
-      </StackPanel>
-      <TextBlock Text="Build skills, server plugins and client extensions in one offline project." />
-      <WrapPanel Orientation="Horizontal">
-        <Button Content="Open project…" Click="OpenProject" Margin="0,0,8,0" />
-        <Button Content="Save project" Click="SaveProject" Margin="0,0,8,0" />
-        <Button Content="Validate" Click="ValidateProject" Margin="0,0,8,0" />
-        <Button Content="Build .edenmod" Click="BuildProject" IsEnabled="{Binding !Busy}" />
-      </WrapPanel>
-      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="#9EDCCA" />
-    </StackPanel>
-    <TabControl IsEnabled="{Binding !Busy}">
-      <TabItem Header="Project">
-        <ScrollViewer>
-          <StackPanel Spacing="10" Margin="12" MaxWidth="850" HorizontalAlignment="Stretch">
-            <TextBlock Text="New project" FontSize="21" />
-            <TextBlock Text="Project folder (must be empty when creating)" />
-            <TextBox Text="{Binding ProjectDirectory}" />
-            <Button
-              Content="Choose folder…"
-              Click="ChooseProjectFolder"
-              HorizontalAlignment="Left"
+  <Window.Styles>
+    <Style Selector="TabControl.workspace">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid ColumnDefinitions="184,*">
+            <Border
+              Background="{StaticResource RailBrush}"
+              BorderBrush="#303A3F"
+              BorderThickness="0,0,1,0"
+            >
+              <ItemsPresenter
+                Name="PART_ItemsPresenter"
+                ItemsPanel="{TemplateBinding ItemsPanel}"
+                Margin="10,20"
+              />
+            </Border>
+            <ContentPresenter
+              Grid.Column="1"
+              Name="PART_SelectedContentHost"
+              Content="{TemplateBinding SelectedContent}"
+              ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+              HorizontalContentAlignment="Stretch"
+              VerticalContentAlignment="Stretch"
             />
-            <TextBlock Text="Eden skill catalog" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="TabControl.workspace > TabItem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2,0,0,0" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="Padding" Value="12,12" />
+      <Setter Property="MinHeight" Value="42" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter
+            Name="PART_ContentPresenter"
+            Content="{TemplateBinding Header}"
+            ContentTemplate="{TemplateBinding HeaderTemplate}"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            Foreground="{TemplateBinding Foreground}"
+            Padding="{TemplateBinding Padding}"
+            VerticalContentAlignment="Center"
+          />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="TabControl.workspace > TabItem:pointerover">
+      <Setter Property="Background" Value="#1B2A30" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="TabControl.workspace > TabItem:selected">
+      <Setter Property="Background" Value="#1B3036" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="52,*,Auto">
+    <Border
+      Background="{StaticResource HeaderBrush}"
+      BorderBrush="#303A3F"
+      BorderThickness="0,0,0,1"
+    >
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+        <Border Background="Transparent" Margin="20,0,0,0" PointerPressed="DragWindow">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Image Source="/Assets/eden-sdk.png" Width="27" Height="27" />
+            <TextBlock Text="EDEN" FontSize="13" LetterSpacing="4" VerticalAlignment="Center" />
             <TextBlock
-              Text="Choose Eden's exported catalog file. It supplies original skill names and supported bonus rules for offline editing."
-              TextWrapping="Wrap"
-            />
-            <TextBox Text="{Binding ReferencePath}" />
-            <Button
-              Content="Choose reference…"
-              Click="ChooseReference"
-              HorizontalAlignment="Left"
-            />
-            <TextBlock Text="Mod identity (for example author.example)" />
-            <TextBox Text="{Binding ModId}" />
-            <ComboBox x:Name="ProjectTemplateChoice" SelectedIndex="1">
-              <ComboBoxItem Content="Skills" />
-              <ComboBoxItem Content="C# server mod" />
-              <ComboBoxItem Content="Python client extension" />
-              <ComboBoxItem Content="Combined mod" />
-            </ComboBox>
-            <Button Content="Create project" Click="CreateProject" HorizontalAlignment="Left" />
-            <Separator Margin="0,15" />
-            <TextBlock Text="Metadata" FontSize="21" />
-            <TextBlock Text="Display name" />
-            <TextBox Text="{Binding ModName}" />
-            <TextBlock Text="Version" />
-            <TextBox Text="{Binding ModVersion}" />
-            <TextBlock
-              Text="Projects stay offline. Export a package, install it on the host, then build its mod set and restart."
-              TextWrapping="Wrap"
-              Margin="0,12"
+              Text="Modding SDK"
+              Classes="muted"
+              FontSize="13"
+              VerticalAlignment="Center"
             />
           </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-      <TabItem Header="Skills">
-        <Grid ColumnDefinitions="280,*" Margin="8">
-          <DockPanel Margin="0,0,16,0">
-            <TextBox
-              DockPanel.Dock="Top"
-              PlaceholderText="Search skills by name or ID"
-              Text="{Binding Search}"
-              Margin="0,0,0,8"
-            />
-            <ListBox
-              x:Name="SkillList"
-              ItemsSource="{Binding Skills}"
-              SelectionChanged="SkillSelected"
-            />
-          </DockPanel>
-          <DockPanel Grid.Column="1">
-            <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
-              <WrapPanel>
-                <Button Content="New" Click="NewSkill" Margin="0,0,6,6" />
-                <Button Content="Copy" Click="CopySkill" Margin="0,0,6,6" />
-                <Button Content="Save skill" Click="SaveSkill" Margin="0,0,6,6" />
-                <Button Content="Discard draft" Click="DiscardSkill" Margin="0,0,6,6" />
-                <Button Content="Restore original" Click="RestoreSkill" Margin="0,0,6,6" />
-                <Button Content="Retire custom skill" Click="RetireSkill" Margin="0,0,6,6" />
-              </WrapPanel>
-              <TextBlock Text="{Binding DraftStatus}" />
+        </Border>
+        <Border Grid.Column="1" Background="Transparent" PointerPressed="DragWindow" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+          <Button Classes="nav" Content="Open project…" Click="OpenProject" />
+          <Button Classes="nav" Content="Save project" Click="SaveProject" />
+          <Button Classes="nav" Content="Validate" Click="ValidateProject" />
+          <Button
+            Classes="primary"
+            Content="Build .edenmod"
+            Click="BuildProject"
+            IsEnabled="{Binding !Busy}"
+          />
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal">
+          <Button
+            Classes="nav caption"
+            Content="−"
+            Click="Minimize"
+            AutomationProperties.Name="Minimize"
+            ToolTip.Tip="Minimize"
+          />
+          <Button
+            Classes="nav caption"
+            Content="□"
+            Click="ToggleMaximize"
+            AutomationProperties.Name="Maximize or restore"
+            ToolTip.Tip="Maximize or restore"
+          />
+          <Button
+            Classes="nav caption"
+            Content="×"
+            Click="CloseWindow"
+            AutomationProperties.Name="Close"
+            ToolTip.Tip="Close"
+          />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ClipToBounds="True">
+      <Grid IsHitTestVisible="False">
+        <Image Source="/Assets/eve-background.jpg" Stretch="UniformToFill" Opacity="0.52" />
+        <Border>
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+              <GradientStop Color="#EE0B0D0F" Offset="0" />
+              <GradientStop Color="#590A0C0E" Offset="0.65" />
+              <GradientStop Color="#DA090A0B" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+      </Grid>
+
+      <TabControl
+        x:Name="Workspace"
+        Classes="workspace"
+        TabStripPlacement="Left"
+        IsEnabled="{Binding !Busy}"
+      >
+        <TabItem Header="Project">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="16" Margin="24" MaxWidth="880">
+              <Border Classes="panel">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="New project" Classes="heading" />
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Project folder" Classes="label" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox
+                        Text="{Binding ProjectDirectory}"
+                        PlaceholderText="Choose an empty folder"
+                        AutomationProperties.Name="Project folder"
+                      />
+                      <Button
+                        Grid.Column="1"
+                        Content="Choose folder…"
+                        Click="ChooseProjectFolder"
+                      />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Eden skill catalog" Classes="label" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox
+                        Text="{Binding ReferencePath}"
+                        PlaceholderText="Path to the exported catalog"
+                        AutomationProperties.Name="Eden skill catalog"
+                      />
+                      <Button Grid.Column="1" Content="Choose reference…" Click="ChooseReference" />
+                    </Grid>
+                    <TextBlock
+                      Text="The exported catalog supplies original skill names and supported bonus rules."
+                      Classes="muted"
+                      TextWrapping="Wrap"
+                    />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="Mod identity" Classes="label" />
+                      <TextBox Text="{Binding ModId}" AutomationProperties.Name="Mod identity" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="6">
+                      <TextBlock Text="Project template" Classes="label" />
+                      <ComboBox
+                        x:Name="ProjectTemplateChoice"
+                        SelectedIndex="1"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="Project template"
+                      >
+                        <ComboBoxItem Content="Skills" />
+                        <ComboBoxItem Content="C# server mod" />
+                        <ComboBoxItem Content="Python client extension" />
+                        <ComboBoxItem Content="Combined mod" />
+                      </ComboBox>
+                    </StackPanel>
+                  </Grid>
+                  <Button Content="Create project" Classes="primary" Click="CreateProject" />
+                </StackPanel>
+              </Border>
+              <Border Classes="panel">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="Metadata" Classes="heading" />
+                  <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="Display name" Classes="label" />
+                      <TextBox Text="{Binding ModName}" AutomationProperties.Name="Display name" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="6">
+                      <TextBlock Text="Version" Classes="label" />
+                      <TextBox Text="{Binding ModVersion}" AutomationProperties.Name="Version" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock
+                    Text="Export the package, install it on the host, build the host's mod set, then restart."
+                    TextWrapping="Wrap"
+                    Classes="muted"
+                  />
+                </StackPanel>
+              </Border>
             </StackPanel>
-            <ScrollViewer>
-              <StackPanel x:Name="SkillEditor" Spacing="12" />
-            </ScrollViewer>
-          </DockPanel>
-        </Grid>
-      </TabItem>
-      <TabItem Header="Server Code">
-        <StackPanel Spacing="14" Margin="18">
-          <TextBlock Text="C# server mod" FontSize="22" />
-          <TextBlock
-            Text="The generated solution includes a plugin entry class, a hello command and the versioned server API."
-            TextWrapping="Wrap"
-          />
-          <Button
-            Content="Open C# solution in editor"
-            Click="OpenSolution"
-            HorizontalAlignment="Left"
-          />
-          <Button Content="Open project folder" Click="OpenFolder" HorizontalAlignment="Left" />
-          <TextBlock
-            Text="Use lifecycle and pilot events, namespaced commands, mod state and supported gameplay operations."
-            TextWrapping="Wrap"
-          />
-        </StackPanel>
-      </TabItem>
-      <TabItem Header="Client Code">
-        <StackPanel Spacing="14" Margin="18">
-          <TextBlock Text="Python client extension" FontSize="22" />
-          <TextBlock
-            Text="Client extensions use Python 2.7 and the supported menu, window, session and server-command adapter."
-            TextWrapping="Wrap"
-          />
-          <Button
-            Content="Open client source folder"
-            Click="OpenClientFolder"
-            HorizontalAlignment="Left"
-          />
-        </StackPanel>
-      </TabItem>
-      <TabItem Header="Dependencies">
-        <StackPanel Spacing="12" Margin="18">
-          <TextBlock Text="Exact dependencies" FontSize="21" />
-          <TextBlock
-            Text="JSON example: [{ &quot;id&quot;: &quot;author.base&quot;, &quot;version&quot;: &quot;1.0.0&quot; }]"
-            TextWrapping="Wrap"
-          />
-          <TextBox Text="{Binding Dependencies}" AcceptsReturn="True" MinHeight="120" />
-          <TextBlock Text="Explicit skill overrides" FontSize="21" />
-          <TextBlock
-            Text="JSON list of references such as catalog:3300 or author.base:skill. Skill editing adds catalog overrides automatically."
-            TextWrapping="Wrap"
-          />
-          <TextBox Text="{Binding Overrides}" AcceptsReturn="True" MinHeight="100" />
-        </StackPanel>
-      </TabItem>
-      <TabItem Header="Validation &amp; Build">
-        <DockPanel Margin="18">
-          <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
-            <CheckBox Content="Include debug symbols" IsChecked="{Binding DebugSymbols}" />
-            <TextBlock
-              Text="Diagnostics include file and line numbers. Packages contain server code, skills and client sources."
-              TextWrapping="Wrap"
-            />
-          </StackPanel>
-          <TextBox
-            Text="{Binding Diagnostics}"
-            IsReadOnly="True"
-            AcceptsReturn="True"
-            TextWrapping="Wrap"
-          />
-        </DockPanel>
-      </TabItem>
-    </TabControl>
-  </DockPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Skills">
+          <Grid ColumnDefinitions="220,*" ColumnSpacing="16" Margin="24">
+            <Border Classes="panel" Padding="12">
+              <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                <TextBlock Text="SKILL CATALOG" Classes="section" />
+                <TextBox
+                  Grid.Row="1"
+                  PlaceholderText="Search by name or ID"
+                  Text="{Binding Search}"
+                  AutomationProperties.Name="Search skills"
+                />
+                <ListBox
+                  Grid.Row="2"
+                  x:Name="SkillList"
+                  Classes="skills"
+                  ItemsSource="{Binding Skills}"
+                  SelectionChanged="SkillSelected"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  AutomationProperties.Name="Skills"
+                >
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="local:SkillBrowserItem">
+                      <TextBlock
+                        Text="{Binding}"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTip.Tip="{Binding}"
+                      />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="14">
+              <Border Classes="panel" Padding="14">
+                <StackPanel Spacing="8">
+                  <WrapPanel>
+                    <Button Content="New" Click="NewSkill" Margin="0,0,6,6" />
+                    <Button Content="Copy" Click="CopySkill" Margin="0,0,6,6" />
+                    <Button
+                      Content="Save skill"
+                      Classes="primary"
+                      Click="SaveSkill"
+                      Margin="0,0,6,6"
+                    />
+                    <Button Content="Discard draft" Click="DiscardSkill" Margin="0,0,6,6" />
+                    <Button Content="Restore original" Click="RestoreSkill" Margin="0,0,6,6" />
+                    <Button Content="Retire custom skill" Click="RetireSkill" Margin="0,0,6,6" />
+                  </WrapPanel>
+                  <TextBlock Text="{Binding DraftStatus}" Classes="muted" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="SkillEditor" Spacing="12" />
+              </ScrollViewer>
+            </Grid>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Server Code">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <Border Classes="panel" Margin="24" MaxWidth="880">
+              <StackPanel Spacing="14">
+                <TextBlock Text="C# server mod" Classes="heading" />
+                <TextBlock
+                  Text="The generated solution includes a plugin entry class, a hello command and the versioned server API."
+                  TextWrapping="Wrap"
+                  Classes="muted"
+                />
+                <TextBlock
+                  Text="Use lifecycle and pilot events, namespaced commands, mod state and supported gameplay operations."
+                  TextWrapping="Wrap"
+                  Classes="muted"
+                />
+                <WrapPanel>
+                  <Button
+                    Classes="primary"
+                    Content="Open C# solution in editor"
+                    Click="OpenSolution"
+                    Margin="0,0,8,4"
+                  />
+                  <Button Content="Open project folder" Click="OpenFolder" Margin="0,0,0,4" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Client Code">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <Border Classes="panel" Margin="24" MaxWidth="880">
+              <StackPanel Spacing="14">
+                <TextBlock Text="Python client extension" Classes="heading" />
+                <TextBlock
+                  Text="Client extensions use Python 2.7 and the supported menu, window, session and server-command adapter."
+                  TextWrapping="Wrap"
+                  Classes="muted"
+                />
+                <Button
+                  Classes="primary"
+                  Content="Open client source folder"
+                  Click="OpenClientFolder"
+                />
+              </StackPanel>
+            </Border>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Dependencies">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="16" Margin="24" MaxWidth="880">
+              <Border Classes="panel">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Exact dependencies" Classes="heading" />
+                  <TextBlock
+                    Text="JSON example: [{ &quot;id&quot;: &quot;author.base&quot;, &quot;version&quot;: &quot;1.0.0&quot; }]"
+                    TextWrapping="Wrap"
+                    Classes="muted"
+                  />
+                  <TextBox
+                    Text="{Binding Dependencies}"
+                    Classes="code"
+                    AcceptsReturn="True"
+                    MinHeight="120"
+                    AutomationProperties.Name="Exact dependencies"
+                  />
+                </StackPanel>
+              </Border>
+              <Border Classes="panel">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Explicit skill overrides" Classes="heading" />
+                  <TextBlock
+                    Text="Use JSON references such as catalog:3300 or author.base:skill. Editing skills adds catalog overrides."
+                    TextWrapping="Wrap"
+                    Classes="muted"
+                  />
+                  <TextBox
+                    Text="{Binding Overrides}"
+                    Classes="code"
+                    AcceptsReturn="True"
+                    MinHeight="100"
+                    AutomationProperties.Name="Explicit skill overrides"
+                  />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Validation &amp; Build">
+          <Border Classes="panel" Margin="24" MaxWidth="880">
+            <Grid RowDefinitions="Auto,*" RowSpacing="14">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Validation &amp; build" Classes="heading" />
+                <CheckBox Content="Include debug symbols" IsChecked="{Binding DebugSymbols}" />
+                <TextBlock
+                  Text="Diagnostics include file and line numbers. Packages contain server code, skills and client sources."
+                  TextWrapping="Wrap"
+                  Classes="muted"
+                />
+              </StackPanel>
+              <TextBox
+                Grid.Row="1"
+                Text="{Binding Diagnostics}"
+                Classes="code"
+                IsReadOnly="True"
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                PlaceholderText="Validation and build output appears here."
+                AutomationProperties.Name="Validation and build diagnostics"
+              />
+            </Grid>
+          </Border>
+        </TabItem>
+      </TabControl>
+    </Grid>
+
+    <Border
+      Grid.Row="2"
+      Background="#0C0E10"
+      BorderBrush="#303A3F"
+      BorderThickness="0,1,0,0"
+      MinHeight="44"
+    >
+      <Grid RowDefinitions="2,*">
+        <ProgressBar
+          IsIndeterminate="True"
+          IsVisible="{Binding Busy}"
+          Height="2"
+          Foreground="{StaticResource AccentBrush}"
+        />
+        <TextBlock
+          Grid.Row="1"
+          Text="{Binding Message}"
+          ToolTip.Tip="{Binding Message}"
+          Foreground="{StaticResource StatusBrush}"
+          FontSize="12"
+          TextWrapping="Wrap"
+          TextTrimming="CharacterEllipsis"
+          MaxLines="2"
+          Margin="20,6"
+          VerticalAlignment="Center"
+          AutomationProperties.LiveSetting="Polite"
+        />
+      </Grid>
+    </Border>
+  </Grid>
 </Window>

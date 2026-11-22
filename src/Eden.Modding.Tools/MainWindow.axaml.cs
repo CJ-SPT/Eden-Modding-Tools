@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Eden.Modding.Tools.Core;
 
@@ -15,6 +17,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = Model;
+        RenderSkill();
         Closing += (_, args) =>
         {
             if (Model.Dirty || Model.Busy)
@@ -24,6 +27,29 @@ public sealed partial class MainWindow : Window
             }
         };
     }
+
+    private void DragWindow(object? sender, PointerPressedEventArgs args)
+    {
+        if (!args.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        if (args.ClickCount == 2)
+        {
+            ToggleMaximize(sender, args);
+            return;
+        }
+
+        BeginMoveDrag(args);
+    }
+
+    private void Minimize(object? sender, RoutedEventArgs args) => WindowState = WindowState.Minimized;
+
+    private void ToggleMaximize(object? sender, RoutedEventArgs args) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CloseWindow(object? sender, RoutedEventArgs args) => Close();
 
     private void Act(Action action)
     {
@@ -227,17 +253,31 @@ public sealed partial class MainWindow : Window
         SkillEditor.Children.Clear();
         if (Model.Draft is not { } form || Model.Project is not { } project)
         {
-            SkillEditor.Children.Add(new TextBlock { Text = "Select a skill or create a new one." });
+            SkillEditor.Children.Add(
+                new TextBlock
+                {
+                    Classes = { "muted" },
+                    Text = "Select a skill or create a new one.",
+                    TextWrapping = TextWrapping.Wrap,
+                }
+            );
             return;
         }
         SkillEditor.Children.Add(SkillEditorPanel.Build(form, project, Model.Selected?.CanEditBonuses ?? true, () => Model.Dirty = true));
         var history = project.Document.History.Where(value => value.TypeId == form.TypeId).OrderByDescending(value => value.Id).ToArray();
         if (history.Length > 0)
         {
-            SkillEditor.Children.Add(new TextBlock { Text = "Revision history", FontSize = 20 });
+            SkillEditor.Children.Add(new TextBlock { Text = "Revision history", Classes = { "heading" } });
             foreach (var revision in history)
             {
-                var button = new Button { Content = $"Restore #{revision.Id} — {revision.Operation} — {revision.CreatedAt:g}" };
+                var button = new Button
+                {
+                    Content = new TextBlock
+                    {
+                        Text = $"Restore #{revision.Id} — {revision.Operation} — {revision.CreatedAt:g}",
+                        TextWrapping = TextWrapping.Wrap,
+                    },
+                };
                 button.Click += (_, _) =>
                     Act(() =>
                     {

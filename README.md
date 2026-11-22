@@ -9,6 +9,10 @@ executable, window and header. Editable SVG, 1024-pixel PNG and multi-size ICO a
 canonical sources and export instructions are in
 [Eden application icons](https://github.com/CJ-SPT/Eden/tree/main/assets/icons).
 
+The desktop workspace uses the Eden Launcher's dark palette, cyan primary actions and space backdrop.
+The backdrop is EVE Online artwork owned by CCP Games and its rights holders. Its source URL and
+SHA-256 checksum are recorded in `src/Eden.Modding.Tools/Assets/sources.json`.
+
 Icon automated validation (November 9, 2026): SVG/PNG/ICO exports, transparency, all nine ICO sizes and
 copy equality passed; Windows extracted the embedded executable icon. Tool/solution restore, zero-warning
 solution build (2.49 seconds) and formatting passed. The exact filter
