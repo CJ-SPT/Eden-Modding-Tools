@@ -11,6 +11,8 @@ namespace Eden.Modding.Tools;
 
 public sealed partial class MainWindow : Window
 {
+    private CancellationTokenSource? clientExportCancellation;
+
     public MainViewModel Model { get; } = new();
 
     public MainWindow()
@@ -23,7 +25,7 @@ public sealed partial class MainWindow : Window
             if (Model.Dirty || Model.Busy)
             {
                 args.Cancel = true;
-                Model.Message = "Save or discard the skill draft and wait for any build before closing.";
+                Model.Message = "Save or discard the skill draft and wait for active work before closing.";
             }
         };
     }
@@ -297,6 +299,68 @@ public sealed partial class MainWindow : Window
     private void OpenFolder(object? sender, RoutedEventArgs args) => OpenExternal("");
 
     private void OpenClientFolder(object? sender, RoutedEventArgs args) => OpenExternal("client");
+
+    private async void ChooseClientArchive(object? sender, RoutedEventArgs args)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(
+            new() { Title = "Original client archive", FileTypeFilter = [new("CCP archive") { Patterns = ["*.ccp"] }] }
+        );
+        if (files.FirstOrDefault()?.TryGetLocalPath() is { } path)
+        {
+            ClientArchivePath.Text = path;
+        }
+    }
+
+    private async void ChooseClientSourceParent(object? sender, RoutedEventArgs args)
+    {
+        var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = "Parent folder for the client source export" });
+        if (folders.FirstOrDefault()?.TryGetLocalPath() is { } path)
+        {
+            ClientSourceOutput.Text = Path.Combine(path, "client-source-3662168");
+        }
+    }
+
+    private async void ExportClientSource(object? sender, RoutedEventArgs args)
+    {
+        if (Model.Busy)
+        {
+            return;
+        }
+        Model.Busy = true;
+        using CancellationTokenSource cancellation = new();
+        clientExportCancellation = cancellation;
+        CancelClientExportButton.IsVisible = true;
+        Model.Message = "Opening the original client archive…";
+        try
+        {
+            await ClientSourceExporter.Export(
+                ClientArchivePath.Text?.Trim() ?? "",
+                ClientSourceOutput.Text?.Trim() ?? "",
+                ClientModuleGlob.Text?.Trim(),
+                line => Model.Message = line,
+                cancellation.Token
+            );
+            Model.Diagnostics = Model.Message;
+        }
+        catch (OperationCanceledException)
+        {
+            Model.Message = "Export canceled. The output folder may contain a partial export.";
+            Model.Diagnostics = Model.Message;
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or ArgumentException)
+        {
+            Model.Message = error.Message;
+            Model.Diagnostics = error.ToString();
+        }
+        finally
+        {
+            clientExportCancellation = null;
+            CancelClientExportButton.IsVisible = false;
+            Model.Busy = false;
+        }
+    }
+
+    private void CancelClientExport(object? sender, RoutedEventArgs args) => clientExportCancellation?.Cancel();
 
     private void OpenExternal(string relative) =>
         Act(() =>

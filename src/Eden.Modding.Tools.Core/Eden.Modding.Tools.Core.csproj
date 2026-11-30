@@ -4,5 +4,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="../../packages/*.nupkg" Link="sdk-packages/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="ClientSource/DecompileClient.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

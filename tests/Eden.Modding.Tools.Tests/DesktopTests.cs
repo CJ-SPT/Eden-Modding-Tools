@@ -52,6 +52,15 @@ public sealed class DesktopTests
                     window.GetVisualDescendants().OfType<TextBlock>(),
                     text => text.IsEffectivelyVisible && text.Text == headings[index]
                 );
+                if (Equals(page.Header, "Client Code"))
+                {
+                    var export = window.FindControl<Button>("ExportClientSourceButton")!;
+                    Assert.True(export.IsEffectivelyVisible);
+                    export.RaiseEvent(new(Avalonia.Controls.Button.ClickEvent));
+                    Assert.Contains("Choose an original client archive", window.Model.Message);
+                    Assert.False(window.Model.Busy);
+                    Assert.False(window.FindControl<Button>("CancelClientExportButton")!.IsVisible);
+                }
             }
 
             window.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.None);

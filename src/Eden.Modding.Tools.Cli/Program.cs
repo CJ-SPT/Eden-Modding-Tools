@@ -30,10 +30,13 @@ internal static class Program
                 case ["inspect", var archive]:
                     Console.WriteLine(JsonSerializer.Serialize(ModPackages.Read(archive).Manifest, ModFormat.Json));
                     break;
+                case ["decompile-client", var source, var output, .. var patterns] when patterns.Length <= 1:
+                    return await ExportClientSource(source, output, patterns.FirstOrDefault());
                 default:
                     Console.Error.WriteLine(
                         "new Skills|Server|Client|Combined ID FOLDER REFERENCE | validate FOLDER | build FOLDER [--debug] | inspect FILE"
                     );
+                    Console.Error.WriteLine("decompile-client ARCHIVE_OR_CLIENT_FOLDER NEW_OUTPUT_FOLDER [MODULE_GLOB]");
                     return 2;
             }
             return 0;
@@ -43,6 +46,31 @@ internal static class Program
         {
             Console.Error.WriteLine(error.Message);
             return 1;
+        }
+    }
+
+    private static async Task<int> ExportClientSource(string source, string output, string? pattern)
+    {
+        using CancellationTokenSource cancellation = new();
+        void Cancel(object? sender, ConsoleCancelEventArgs args)
+        {
+            args.Cancel = true;
+            cancellation.Cancel();
+        }
+        Console.CancelKeyPress += Cancel;
+        try
+        {
+            await ClientSourceExporter.Export(source, output, pattern, Console.WriteLine, cancellation.Token);
+            return 0;
+        }
+        catch (OperationCanceledException)
+        {
+            Console.Error.WriteLine("Export canceled. The output folder may contain a partial export.");
+            return 1;
+        }
+        finally
+        {
+            Console.CancelKeyPress -= Cancel;
         }
     }
 }

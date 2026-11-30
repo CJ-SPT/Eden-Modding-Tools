@@ -333,21 +333,64 @@
 
         <TabItem Header="Client Code">
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <Border Classes="panel" Margin="24" MaxWidth="880">
-              <StackPanel Spacing="14">
-                <TextBlock Text="Python client extension" Classes="heading" />
-                <TextBlock
-                  Text="Client extensions use Python 2.7 and the supported menu, window, session and server-command adapter."
-                  TextWrapping="Wrap"
-                  Classes="muted"
-                />
-                <Button
-                  Classes="primary"
-                  Content="Open client source folder"
-                  Click="OpenClientFolder"
-                />
-              </StackPanel>
-            </Border>
+            <StackPanel Spacing="16" Margin="24" MaxWidth="880">
+              <Border Classes="panel">
+                <StackPanel Spacing="14">
+                  <TextBlock Text="Python client extension" Classes="heading" />
+                  <TextBlock
+                    Text="Client extensions use Python 2.7 and the supported menu, window, session and server-command adapter."
+                    TextWrapping="Wrap"
+                    Classes="muted"
+                  />
+                  <Button
+                    Classes="primary"
+                    Content="Open client source folder"
+                    Click="OpenClientFolder"
+                  />
+                </StackPanel>
+              </Border>
+              <Border Classes="panel">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Export client Python source" Classes="heading" />
+                  <TextBlock
+                    Text="Reconstruct Python from the original build 3662168 archive. Requires Python 3.11+ and uncompyle6."
+                    TextWrapping="Wrap"
+                    Classes="muted"
+                  />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox
+                      x:Name="ClientArchivePath"
+                      PlaceholderText="Original archive or client installation folder"
+                      AutomationProperties.Name="Original client archive or installation folder"
+                    />
+                    <Button Grid.Column="1" Content="Choose archive…" Click="ChooseClientArchive" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox
+                      x:Name="ClientSourceOutput"
+                      PlaceholderText="New output folder"
+                      AutomationProperties.Name="New client source output folder"
+                    />
+                    <Button
+                      Grid.Column="1"
+                      Content="Choose parent folder…"
+                      Click="ChooseClientSourceParent"
+                    />
+                  </Grid>
+                  <TextBox
+                    x:Name="ClientModuleGlob"
+                    PlaceholderText="Optional module glob, e.g. reprocessing/*.pyj"
+                    AutomationProperties.Name="Client module glob"
+                  />
+                  <Button
+                    x:Name="ExportClientSourceButton"
+                    Classes="primary"
+                    Content="Export Python source"
+                    Click="ExportClientSource"
+                  />
+                </StackPanel>
+              </Border>
+            </StackPanel>
           </ScrollViewer>
         </TabItem>
 
@@ -427,12 +470,22 @@
       BorderThickness="0,1,0,0"
       MinHeight="44"
     >
-      <Grid RowDefinitions="2,*">
+      <Grid RowDefinitions="2,*" ColumnDefinitions="*,Auto">
         <ProgressBar
+          Grid.ColumnSpan="2"
           IsIndeterminate="True"
           IsVisible="{Binding Busy}"
           Height="2"
           Foreground="{StaticResource AccentBrush}"
+        />
+        <Button
+          Grid.Row="1"
+          Grid.Column="1"
+          x:Name="CancelClientExportButton"
+          Content="Cancel export"
+          Click="CancelClientExport"
+          IsVisible="False"
+          Margin="0,3,12,3"
         />
         <TextBlock
           Grid.Row="1"
