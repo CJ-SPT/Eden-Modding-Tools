@@ -333,14 +333,17 @@ public sealed partial class MainWindow : Window
         Model.Message = "Opening the original client archive…";
         try
         {
+            string output = ClientSourceOutput.Text?.Trim() ?? "";
             await ClientSourceExporter.Export(
                 ClientArchivePath.Text?.Trim() ?? "",
-                ClientSourceOutput.Text?.Trim() ?? "",
+                output,
                 ClientModuleGlob.Text?.Trim(),
                 line => Model.Message = line,
                 cancellation.Token
             );
             Model.Diagnostics = Model.Message;
+            ClientReferenceView.UseExport(output);
+            Workspace.SelectedItem = ClientReferenceTab;
         }
         catch (OperationCanceledException)
         {

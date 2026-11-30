@@ -35,6 +35,7 @@ public sealed class DesktopTests
                 "SKILL CATALOG",
                 "C# server mod",
                 "Python client extension",
+                "Client reference",
                 "Exact dependencies",
                 "Validation & build",
             ];
@@ -76,6 +77,53 @@ public sealed class DesktopTests
         {
             window.Model.Busy = false;
             window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ClientReferenceSearchShowsCallerOffsetAndSourceButton()
+    {
+        string root = Directory.CreateTempSubdirectory("eden-reference-panel-").FullName;
+        MainWindow window = new();
+        try
+        {
+            const string archiveHash = "37fb2af4fa0ec5c8fa320f34cd28c8b7dbf4917418336b38cba20a7860db0368";
+            string export = Directory.CreateDirectory(Path.Combine(root, "export")).FullName;
+            File.WriteAllText(Path.Combine(export, "report.json"), $$"""{"clientBuild":3662168,"archiveSha256":"{{archiveHash}}"}""");
+            string source = Directory.CreateDirectory(Path.Combine(export, "source/eve/client/script/ui/services")).FullName;
+            File.WriteAllText(Path.Combine(source, "marketsvc.py"), "# reconstructed source");
+
+            window.Show();
+            var workspace = window.FindControl<TabControl>("Workspace")!;
+            workspace.SelectedItem = workspace.Items.OfType<TabItem>().Single(item => Equals(item.Header, "Client Reference"));
+            var panel = Assert.IsType<ClientReferencePanel>(Assert.IsType<TabItem>(workspace.SelectedItem).Content);
+            panel.FindControl<TextBox>("SourceRoot")!.Text = export;
+            panel.FindControl<TextBox>("RouteQuery")!.Text = "MARKETPROXY.getorders";
+            var details = panel.FindControl<StackPanel>("RouteDetails")!;
+            var search = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            panel.FindControl<TextBlock>("ReferenceMessage")!.PropertyChanged += (_, args) =>
+            {
+                if (
+                    args.Property == TextBlock.TextProperty
+                    && args.NewValue is string value
+                    && value != "Searching the client route inventory…"
+                )
+                {
+                    search.TrySetResult();
+                }
+            };
+
+            panel.FindControl<Button>("SearchRoutesButton")!.RaiseEvent(new(Button.ClickEvent));
+            await search.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.Equal("marketProxy.GetOrders", panel.FindControl<ListBox>("MatchingRoutes")!.SelectedItem);
+            Assert.Contains(details.Children.OfType<SelectableTextBlock>(), item => item.Text!.Contains("bytecode offset 91"));
+            Assert.Contains(details.Children.OfType<Button>(), item => Equals(item.Content, "View reconstructed Python"));
+        }
+        finally
+        {
+            window.Close();
+            Directory.Delete(root, recursive: true);
         }
     }
 

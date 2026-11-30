@@ -19,6 +19,7 @@ import zlib
 BUILD = 3662168
 ARCHIVE_SHA256 = "37fb2af4fa0ec5c8fa320f34cd28c8b7dbf4917418336b38cba20a7860db0368"
 PYTHON27_MAGIC = bytes.fromhex("03f30d0a")
+ROUTE_INVENTORY_FILENAME = "routes.json"
 MODULES_PER_BATCH = 100
 MAX_WORKERS = 8
 
@@ -81,6 +82,20 @@ def read_bytecode(archive, entry):
     return bytecode
 
 
+def read_route_inventory():
+    path = Path(__file__).with_name(ROUTE_INVENTORY_FILENAME)
+    inventory = path.read_bytes()
+    try:
+        metadata = json.loads(inventory)["metadata"]
+        build = metadata["client_build"]
+        archive_hash = metadata["archive_sha256"]
+    except (ValueError, KeyError, TypeError) as error:
+        raise ValueError("The SDK's bundled client route inventory is invalid.") from error
+    if build != BUILD or archive_hash != ARCHIVE_SHA256:
+        raise ValueError("The SDK's bundled client route inventory does not match the original archive.")
+    return inventory
+
+
 def export_modules(archive, output, pattern):
     try:
         import_module("uncompyle6.main")
@@ -96,6 +111,7 @@ def export_modules(archive, output, pattern):
     ]
     if not entries:
         raise ValueError(f"No .pyj entries match {pattern!r}. Use archive paths with forward slashes.")
+    routes = read_route_inventory()
     output.mkdir(parents=True)
     print(f"Processing {len(entries):,} client modules…", flush=True)
 
@@ -145,10 +161,11 @@ def export_modules(archive, output, pattern):
         "duplicates": duplicates,
         "failures": failures,
     }
+    (output / ROUTE_INVENTORY_FILENAME).write_bytes(routes)
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(
         f"Exported {reconstructed:,} source files and {len(failures):,} bytecode fallbacks. "
-        f"Report at {output / 'report.json'}"
+        f"Report and route inventory at {output}"
     )
 
 

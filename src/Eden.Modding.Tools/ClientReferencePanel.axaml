@@ -1,0 +1,69 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="Eden.Modding.Tools.ClientReferencePanel"
+>
+  <Border Classes="panel" Margin="24">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+      <StackPanel x:Name="SearchControls" Spacing="8">
+        <TextBlock Text="Client reference" Classes="heading" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox
+            x:Name="InventoryPath"
+            PlaceholderText="Route inventory override (optional)"
+            AutomationProperties.Name="Route inventory override"
+          />
+          <Button Grid.Column="1" Content="Choose inventory…" Click="ChooseInventory" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox
+            x:Name="SourceRoot"
+            PlaceholderText="Python source export folder (optional)"
+            AutomationProperties.Name="Python source export folder"
+          />
+          <Button Grid.Column="1" Content="Choose export…" Click="ChooseSourceRoot" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox
+            x:Name="EdenRoot"
+            PlaceholderText="Eden checkout (optional)"
+            AutomationProperties.Name="Eden checkout folder"
+          />
+          <Button Grid.Column="1" Content="Choose checkout…" Click="ChooseEdenRoot" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox
+            x:Name="RouteQuery"
+            PlaceholderText="Search service.method, e.g. marketProxy.GetOrders"
+            AutomationProperties.Name="Search client routes"
+            KeyDown="SearchOnEnter"
+          />
+          <Button
+            x:Name="SearchRoutesButton"
+            Grid.Column="1"
+            Classes="primary"
+            Content="Search"
+            Click="SearchClicked"
+          />
+        </Grid>
+      </StackPanel>
+      <TextBlock
+        Grid.Row="1"
+        x:Name="ReferenceMessage"
+        Text="Enter a service or method to search the bundled Eden audit."
+        TextWrapping="Wrap"
+        Classes="muted"
+      />
+      <Grid Grid.Row="2" ColumnDefinitions="2*,3*" ColumnSpacing="12">
+        <ListBox
+          x:Name="MatchingRoutes"
+          SelectionChanged="ShowSelectedRoute"
+          AutomationProperties.Name="Matching client routes"
+        />
+        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="RouteDetails" Spacing="8" />
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

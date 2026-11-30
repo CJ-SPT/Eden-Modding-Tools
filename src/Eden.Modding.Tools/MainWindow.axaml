@@ -394,6 +394,10 @@
           </ScrollViewer>
         </TabItem>
 
+        <TabItem x:Name="ClientReferenceTab" Header="Client Reference">
+          <local:ClientReferencePanel x:Name="ClientReferenceView" />
+        </TabItem>
+
         <TabItem Header="Dependencies">
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="16" Margin="24" MaxWidth="880">
